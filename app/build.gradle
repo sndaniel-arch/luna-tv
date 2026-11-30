@@ -22,8 +22,24 @@ android {
         buildConfig true
     }
 
+    // The debug keystore restored by the workflow is THIS file. It is
+    // spelled out instead of relying on AGP's default, because runs
+    // #6–#8 all restored the right file (fingerprint verified in the
+    // log) and still signed with a fresh random key each time — AGP
+    // did not use the restored file. Passwords are the standard
+    // debug-keystore ones ("android"); the key itself never lives here.
+    signingConfigs {
+        debug {
+            storeFile file("${System.getProperty('user.home')}/.android/debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+    }
+
     buildTypes {
         debug {
+            signingConfig signingConfigs.debug
             // Sin esto, el APK de Actions (assembleDebug) sale
             // debuggable=true: AGP inyecta el flag desde el build
             // type. El manifest NO lo lleva (cierre-3: ponerlo ahí
