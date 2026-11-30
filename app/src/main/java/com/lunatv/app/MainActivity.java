@@ -495,7 +495,16 @@ public class MainActivity extends AppCompatActivity {
                     .setPlatform("Windows")
                     .setPlatformVersion("10.0.0")
                     .setArchitecture("x86")
-                    .setBitness(UserAgentMetadata.BITNESS_64)
+                    // (Cierre-2) La API real de webkit 1.18.0 NO tiene
+                    // BITNESS_64 (ni BITNESS_32): solo BITNESS_DEFAULT
+                    // (= 0, hint vacío). setBitness(int) toma el número
+                    // tal cual — se convierte en la cadena del hint
+                    // sec-ch-ua-bitness — así que 64 va literal (el
+                    // ejemplo del javadoc de la librería nombra
+                    // BITNESS_64, pero esa constante no existe en la
+                    // clase compilada; verificado contra el AAR real
+                    // 1.18.0). El stub local inventaba las constantes.
+                    .setBitness(64)
                     .setMobile(false)
                     .setModel("")
                     .build();
@@ -1452,6 +1461,27 @@ public class MainActivity extends AppCompatActivity {
 
     // ── WebViewClient ──────────────────────────────────────────────────
 
+    // (R73, movido a MainActivity en el cierre-2) Decisión pura sobre el
+    // esquema, sin tocar Android: "web" se carga dentro del WebView;
+    // "dial"/"mail" se lanzan fuera; "swallow" no se carga ni se lanza.
+    // El esquema llega ya en minúsculas desde Chromium (la URL se
+    // canoniza), pero se compara sin distinguir mayúsculas por si acaso;
+    // null (una URL sin esquema, que no debería llegar aquí) se traga.
+    // Vivía dentro de LunaWebViewClient como método static, pero el
+    // proyecto compila con Java 11 y ahí un método static dentro de
+    // una clase interna no estática es ilegal (el javac local con
+    // JDK 21 lo dejaba pasar y por eso 137 rondas no lo cazaron);
+    // como static de MainActivity sigue siendo testeable por reflexión.
+    private static String routeScheme(String scheme) {
+        if ("http".equalsIgnoreCase(scheme)
+                || "https".equalsIgnoreCase(scheme)) {
+            return "web";
+        }
+        if ("tel".equalsIgnoreCase(scheme)) return "dial";
+        if ("mailto".equalsIgnoreCase(scheme)) return "mail";
+        return "swallow";
+    }
+
     private class LunaWebViewClient extends WebViewClient {
 
         @Override
@@ -1464,8 +1494,8 @@ public class MainActivity extends AppCompatActivity {
             // onReceivedError lo trataba como si Luna no hubiera cargado
             // y salía el overlay de error con Reintentar, por un enlace
             // que nunca fue una carga de Luna. La decisión vive en
-            // routeScheme() (estática y testeable por reflexión): http/
-            // https se cargan dentro (incluido el login de Amazon, N8);
+            // routeScheme() (estática de MainActivity y testeable por
+            // reflexión): http/https se cargan dentro (incluido el login
             // tel:/mailto: se lanzan con un intent guardado; el resto
             // se traga con un log. Nunca se lanza un intent:// sin
             // validar: una página podría pedir que se abra cualquier
@@ -1483,22 +1513,6 @@ public class MainActivity extends AppCompatActivity {
                     Log.w(TAG, "Blocked non-web URL scheme: " + scheme);
                     return true;
             }
-        }
-
-        // (R73) Decisión pura sobre el esquema, sin tocar Android:
-        // "web" se carga dentro del WebView; "dial"/"mail" se lanzan
-        // fuera; "swallow" no se carga ni se lanza. El esquema llega
-        // ya en minúsculas desde Chromium (la URL se canoniza), pero
-        // se compara sin distinguir mayúsculas por si acaso; null
-        // (una URL sin esquema, que no debería llegar aquí) se traga.
-        static String routeScheme(String scheme) {
-            if ("http".equalsIgnoreCase(scheme)
-                    || "https".equalsIgnoreCase(scheme)) {
-                return "web";
-            }
-            if ("tel".equalsIgnoreCase(scheme)) return "dial";
-            if ("mailto".equalsIgnoreCase(scheme)) return "mail";
-            return "swallow";
         }
 
         // (R73) Lanza un intent externo guardado: si la TV no tiene
