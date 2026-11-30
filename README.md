@@ -75,6 +75,11 @@ The **Back button** (or Xbox B button) exits fullscreen first, then navigates ba
 Open the settings dialog with the **Menu key** on your TV remote, or by **holding Back / Xbox B** for about a second (outside of fullscreen video). From there you can:
 
 - **Display mode** — switch the user-agent between Desktop Chrome (default), Samsung TV (Tizen), LG TV (webOS), and Mobile Chrome. Luna serves a different layout for each; if the default looks oversized or you get an "unsupported browser" warning, try the TV modes. The choice is saved and the page reloads immediately.
+
+
+## Release signing
+
+Releases are built by the `Build` workflow (`assembleDebug`) and signed with a persistent debug keystore stored as the repository secret `DEBUG_KEYSTORE_B64`. The same key signs every release, so in-app updates install over the previous build. Do not delete or replace the secret: a new key would make every installed copy un-updatable ("App not installed") until uninstalled and reinstalled.
 - **Check for updates** — see Updates below.
 
 ## Updates
@@ -103,3 +108,8 @@ The app checks GitHub Releases once a day and offers to download and install new
 ## License
 
 MIT
+
+## Release signing
+
+Releases are built by the `Build` workflow (`assembleDebug`) and signed with a persistent debug keystore stored as the repository secret `DEBUG_KEYSTORE_B64`. The same key signs every release, so in-app updates install over the previous build. Do not delete or replace the secret: a new key would make every installed copy un-updatable ("App not installed") until uninstalled and reinstalled.
+
