@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Luna TV</string>
-    <string name="error_message">Unable to connect. Check your internet connection.</string>
+    <string name="loading">Cargando Luna…</string>
+    <string name="error_message">Luna didn\'t load. Try again.</string>
+    <string name="error_no_connection">No internet connection. Check the TV\'s network and try again.</string>
     <string name="retry">Retry</string>
+    <string name="error_ssl">Secure connection to Luna failed. Check the TV\'s date and time and try again.</string>
 </resources>

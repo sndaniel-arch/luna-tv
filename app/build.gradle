@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace 'com.lunatv.app'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId "com.lunatv.app"
@@ -23,6 +23,15 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Sin esto, el APK de Actions (assembleDebug) sale
+            // debuggable=true: AGP inyecta el flag desde el build
+            // type. El manifest NO lo lleva (cierre-3: ponerlo ahí
+            // es un error fatal de lint HardcodedDebugMode y el
+            // build type lo pisa de todos modos; ver informe §2.6,
+            // corrección ronda 7).
+            debuggable false
+        }
         release {
             minifyEnabled false
         }
@@ -42,6 +51,6 @@ android {
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'androidx.webkit:webkit:1.8.0'
+    implementation 'androidx.webkit:webkit:1.18.0'
     implementation 'androidx.leanback:leanback:1.0.0'
 }
