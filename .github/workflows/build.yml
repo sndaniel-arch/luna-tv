@@ -21,7 +21,16 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # packages: platform-tools — el valor por defecto de la acción es
+      # "tools platform-tools" y "tools" es el paquete SDK Tools legacy,
+      # que Google borró de su índice el 2026-09-15: sdkmanager responde
+      # "Failed to find package 'tools'" y el job muere en 22 s antes de
+      # compilar nada (run del PR #1, 2026-11-29). Gradle descarga solo
+      # la plataforma y las build-tools que necesita; platform-tools es
+      # lo único que la acción tiene que instalar.
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       # Without a persistent keystore, every CI run signs with a freshly
       # generated debug key, so each release has a different signature and
