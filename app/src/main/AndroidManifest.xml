@@ -17,7 +17,6 @@
 
     <application
         android:allowBackup="false"
-        android:debuggable="false"
         android:banner="@drawable/tv_banner"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
