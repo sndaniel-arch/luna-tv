@@ -25,9 +25,11 @@ android {
     buildTypes {
         debug {
             // Sin esto, el APK de Actions (assembleDebug) sale
-            // debuggable=true aunque el manifest diga debuggable="false":
-            // AGP inyecta el flag desde el build type y pisa el
-            // manifest (ver informe §2.6, corrección ronda 7).
+            // debuggable=true: AGP inyecta el flag desde el build
+            // type. El manifest NO lo lleva (cierre-3: ponerlo ahí
+            // es un error fatal de lint HardcodedDebugMode y el
+            // build type lo pisa de todos modos; ver informe §2.6,
+            // corrección ronda 7).
             debuggable false
         }
         release {
