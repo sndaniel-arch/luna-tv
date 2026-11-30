@@ -68,6 +68,25 @@ jobs:
       - name: Build debug APK
         run: chmod +x gradlew && ./gradlew assembleDebug -PbuildNumber=${{ github.run_number }}
 
+      # End-to-end: the APK itself must be signed with the persistent
+      # key. Checking only the restored file is not enough: runs #6–#8
+      # restored the right file (run #8's fingerprint step passed) and
+      # still shipped APKs signed with a different, random key each
+      # time, because Gradle did not use the restored file. This step
+      # fails the build if the APK's signer differs from the key.
+      - name: Verify APK signature
+        run: |
+          EXPECTED=b6f6fcd29c10a35c5173543ffecd0dfbfade8f691f4563f175e072e421a783a9
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -n 1)
+          ACTUAL=$("$APKSIGNER" verify --print-certs "$APK" 2>/dev/null | grep -i 'SHA-256 digest' | sed 's/.*digest: *//' | tr -d ':' | tr 'A-Z' 'a-z' | tr -d '[:space:]' || true)
+          echo "APK signer SHA-256: $ACTUAL"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::APK is not signed with the persistent debug key."
+            exit 1
+          fi
+          echo "APK signature OK."
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
