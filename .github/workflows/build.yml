@@ -47,6 +47,24 @@ jobs:
             echo "::warning::DEBUG_KEYSTORE_B64 secret not set — APK will be signed with a throwaway key and in-app updates will fail. See README 'Release signing'."
           fi
 
+      # Fail-closed: the restored keystore must be OUR persistent one.
+      # Its certificate SHA-256 fingerprint is public (anyone holding
+      # an APK can compute it). If the secret ever holds a different
+      # keystore — or none — the build stops here instead of shipping
+      # an APK signed with a key that has no backup: v1.0.6 and v1.0.7
+      # did exactly that (two different unknown keys), and only a
+      # fingerprint check of the released APK caught it.
+      - name: Verify restored keystore fingerprint
+        run: |
+          EXPECTED=b6f6fcd29c10a35c5173543ffecd0dfbfade8f691f4563f175e072e421a783a9
+          ACTUAL=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android 2>/dev/null | grep -i 'SHA256:' | sed 's/.*SHA256: *//' | tr -d ':' | tr 'A-Z' 'a-z' | tr -d '[:space:]')
+          echo "Restored keystore SHA-256: $ACTUAL"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::Restored keystore fingerprint does not match the persistent debug key — refusing to sign with an unbacked key."
+            exit 1
+          fi
+          echo "Keystore fingerprint OK."
+
       - name: Build debug APK
         run: chmod +x gradlew && ./gradlew assembleDebug -PbuildNumber=${{ github.run_number }}
 
